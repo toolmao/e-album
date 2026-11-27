@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人设置 - E-album</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="admin-body">
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>个人设置</h1>
+            <div style="display:flex;gap:12px;">
+                <a href="/admin" class="back-link">我的相册</a>
+            </div>
+        </header>
+
+        {{if .success}}<div class="alert-success">{{.success}}</div>{{end}}
+        {{if .error}}<div class="alert-error">{{.error}}</div>{{end}}
+
+        <form method="POST" action="/admin/settings" class="upload-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" value="{{.user.Username}}" readonly style="opacity:0.5">
+                </div>
+                <div class="form-group">
+                    <label for="display_name">显示名称</label>
+                    <input type="text" id="display_name" name="display_name" value="{{.user.DisplayName}}" placeholder="显示名称">
+                </div>
+                <div class="form-group">
+                    <label for="new_password">修改密码 (留空不修改)</label>
+                    <input type="password" id="new_password" name="new_password" placeholder="新密码">
+                </div>
+                <div class="form-group">
+                    <label>相册地址</label>
+                    <input type="text" value="/" readonly style="opacity:0.7">
+                </div>
+            </div>
+
+            <div class="form-group form-group-full">
+                <label for="webhook_url">企业微信群机器人 Webhook URL</label>
+                <input type="url" id="webhook_url" name="webhook_url" value="{{.user.WebhookURL}}" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx">
+                <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;">配置后，访客提交咨询时将自动推送消息到企业微信群</small>
+            </div>
+
+            <div class="form-group form-group-full">
+                <label for="dingtalk_url">钉钉群机器人 Webhook URL</label>
+                <input type="url" id="dingtalk_url" name="dingtalk_url" value="{{.user.DingtalkURL}}" placeholder="https://oapi.dingtalk.com/robot/send?access_token=xxx">
+                <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;">配置后，咨询通知将推送到钉钉群（安全设置建议选“自定义关键词”，添加“咨询”）</small>
+            </div>
+
+            <div class="form-group form-group-full">
+                <label for="feishu_url">飞书群机器人 Webhook URL</label>
+                <input type="url" id="feishu_url" name="feishu_url" value="{{.user.FeishuURL}}" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/xxx">
+                <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;">配置后，咨询通知将推送到飞书群</small>
+            </div>
+
+            <div class="i18n-section">
+                <h3 class="i18n-section-title" onclick="this.parentElement.classList.toggle('open')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <polyline points="22 4 12 13 2 4"></polyline>
+                    </svg>
+                    邮箱通知配置
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </h3>
+                <div class="i18n-section-body">
+                    <small style="color:var(--text-muted);font-size:0.8rem;margin-bottom:16px;display:block;">配置 SMTP 邮箱服务，咨询提交时将自动发送邮件通知</small>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="smtp_host">SMTP 服务器</label>
+                            <input type="text" id="smtp_host" name="smtp_host" value="{{.user.SMTPHost}}" placeholder="如 smtp.qq.com 或 smtp.163.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_port">SMTP 端口</label>
+                            <input type="text" id="smtp_port" name="smtp_port" value="{{.user.SMTPPort}}" placeholder="推荐 465">
+                            <small style="color:var(--text-muted);font-size:0.78rem;margin-top:4px;display:block;">465(SSL/TLS) / 587(STARTTLS) / 25(SMTP)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_user">发件人邮箱</label>
+                            <input type="email" id="smtp_user" name="smtp_user" value="{{.user.SMTPUser}}" placeholder="用于发送通知的邮箱账号">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_password">SMTP 密码 / 授权码</label>
+                            <input type="password" id="smtp_password" name="smtp_password" value="{{.user.SMTPPassword}}" placeholder="邮箱授权码（非登录密码）">
+                            <small style="color:var(--text-muted);font-size:0.78rem;margin-top:4px;display:block;">部分邮箱需开启 SMTP 服务并获取授权码</small>
+                        </div>
+                    </div>
+                    <div class="form-group form-group-full">
+                        <label for="smtp_recipients">收件人邮箱</label>
+                        <textarea id="smtp_recipients" name="smtp_recipients" rows="3" placeholder="填写收件人邮箱，每行一个&#10;如:&#10;user1@example.com&#10;user2@example.com" style="resize:vertical;min-height:60px;">{{.user.SMTPRecipients}}</textarea>
+                        <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;">每行一个邮箱地址，也可用逗号分隔</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group form-group-full">
+                <label for="about">关于</label>
+                <textarea id="about" name="about" rows="5" placeholder="介绍一下自己或你的相册..." style="resize:vertical;min-height:80px;">{{.user.About}}</textarea>
+                <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;">将显示在相册页面的"关于"弹窗中，支持换行</small>
+            </div>
+
+            <!-- 关于翻译（每个非默认语种） -->
+            {{range .enabledLangs}}
+            {{if ne .Code "zh"}}
+            <div class="form-group form-group-full">
+                <label for="about_{{.Code}}">关于 - {{.Flag}} {{.Name}}</label>
+                <textarea id="about_{{.Code}}" name="about_{{.Code}}" rows="3" placeholder="{{.Name}} about text..." style="resize:vertical;min-height:60px;">{{index $.aboutTransMap .Code}}</textarea>
+                <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;">{{.Name}}版"关于"内容，留空则显示默认语言</small>
+            </div>
+            {{end}}
+            {{end}}
+
+            <!-- 启用语种管理 -->
+            <div class="lang-enable-section">
+                <h3>启用语种</h3>
+                <div class="lang-checkboxes">
+                    {{range .allLanguages}}
+                    <label class="lang-checkbox">
+                        <input type="checkbox" name="languages" value="{{.Code}}"
+                            {{if eq .Code "zh"}}checked disabled{{end}}
+                            {{if contains $.enabledLangs .Code}}checked{{end}}>
+                        <span>{{.Flag}} {{.Name}}</span>
+                    </label>
+                    {{end}}
+                </div>
+                <small style="color:var(--text-muted);font-size:0.8rem;margin-top:8px;display:block;">中文为默认语种，始终启用。勾选后下方翻译表单自动显示对应语种输入栏</small>
+            </div>
+
+            <!-- 多语言配置 -->
+            <div class="i18n-section">
+                <h3 class="i18n-section-title" onclick="this.parentElement.classList.toggle('open')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    多语言配置
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </h3>
+                <div class="i18n-section-body">
+                    <small style="color:var(--text-muted);font-size:0.8rem;margin-bottom:16px;display:block;">自定义相册页面的显示文字，留空则使用默认值</small>
+                    <div class="i18n-row i18n-header-row">
+                        <label class="i18n-label"></label>
+                        <div class="i18n-inputs">
+                            {{range .enabledLangs}}
+                            <span class="i18n-lang-label">{{.Flag}} {{.Name}}</span>
+                            {{end}}
+                        </div>
+                    </div>
+                    {{range .i18nSchema}}
+                    <div class="i18n-group">
+                        <div class="i18n-group-title">{{.Name}}</div>
+                        {{range .Entries}}
+                        {{$entry := .}}
+                        <div class="i18n-row">
+                            <label class="i18n-label">{{$entry.Label}}</label>
+                            <div class="i18n-inputs">
+                                {{range $.enabledLangs}}
+                                <input type="text" name="t{{.Code}}_{{$entry.FormKey}}" value="{{tval $.translations $entry.Key .Code}}" placeholder="{{$entry.DefaultFor .Code}}" class="i18n-input">
+                                {{end}}
+                            </div>
+                            <span class="i18n-key">{{$entry.Key}}</span>
+                        </div>
+                        {{end}}
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+
+            <button type="submit" class="btn-upload">保存设置</button>
+        </form>
+    </div>
+</body>
+</html>

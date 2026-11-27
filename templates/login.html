@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - E-album</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="admin-body">
+    <div class="login-container">
+        <div class="login-card">
+            <h1>E-album</h1>
+            <p class="login-subtitle">电子相册管理系统</p>
+
+            {{if .error}}
+            <div class="alert-error">{{.error}}</div>
+            {{end}}
+
+            <form method="POST" action="/login" class="login-form">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" placeholder="请输入用户名" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn-upload">登 录</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

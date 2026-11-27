@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{if .user}}{{.user.DisplayName}} - {{end}}E-album</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/htmx.min.js"></script>
+    <script src="/static/js/i18n.js"></script>
+    {{if .translations}}
+    <script>window.USER_I18N = {{.translations}};</script>
+    {{end}}
+    {{if .enabledLangs}}
+    <script>
+    window.USER_LANGS = [{{range $i, $l := .enabledLangs}}{{if $i}},{{end}}"{{$l.Code}}"{{end}}];
+    window.LANG_META = {{jsonLangMeta .enabledLangs}};
+    </script>
+    {{end}}
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- 语言切换按钮 -->
+        <button class="lang-switcher" id="langSwitcher" onclick="toggleLangPopup()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="langLabel">中文</span>
+        </button>
+        <!-- 语言选择弹窗 -->
+        <div class="lang-popup" id="langPopup">
+            {{range .enabledLangs}}
+            <button class="lang-popup-item" onclick="I18N.switchLang('{{.Code}}'); closeLangPopup()">
+                <span class="lang-popup-flag">{{.Flag}}</span>
+                <span class="lang-popup-name">{{.Name}}</span>
+            </button>
+            {{end}}
+        </div>
+        <!-- 图片容器 - 抖音式全屏滑动 -->
+        <div class="photo-feed" id="photoFeed">
+            <div class="filter-empty" id="filterEmpty">
+                <p data-i18n="filter.empty">该分类暂无图片</p>
+            </div>
+            {{if .groupedPhotos}}
+                {{range $g := .groupedPhotos}}
+                <div class="photo-slide" data-category="{{$g.Category}}" data-count="{{$g.Count}}" data-trans='{{$g.Translations}}'>
+                    <div class="photo-overlay"></div>
+
+                    <!-- 水平轮播容器 -->
+                    <div class="h-carousel">
+                        <div class="h-carousel-wrapper">
+                            {{range $i, $url := $g.ImageURLs}}
+                            <div class="h-carousel-item" style="left:{{mult $i 100}}%">
+                                <div class="photo-bg">
+                                    <img src="{{$url}}" alt="{{$g.Title}}" loading="lazy" draggable="false">
+                                </div>
+                                <div class="zoom-level">1.0x</div>
+                                <div class="zoom-hint" data-i18n="zoom.hint">双击还原 · 拖拽移动</div>
+                            </div>
+                            {{end}}
+                        </div>
+                        {{if gt $g.Count 1}}
+                        <div class="h-indicator">
+                            <span class="h-indicator-current">1</span><span class="h-indicator-sep">/</span><span class="h-indicator-total">{{$g.Count}}</span>
+                        </div>
+                        {{end}}
+                    </div>
+
+                    <!-- 图片信息 -->
+                    <div class="photo-info">
+                        <h2 class="photo-title" data-field="title" data-default="{{$g.Title}}">{{$g.Title}}</h2>
+                        {{if $g.Category}}<span class="photo-tag" data-field="category" data-default="{{$g.Category}}">{{$g.Category}}</span>{{end}}
+                        {{if $g.Description}}<p class="photo-description" data-field="description" data-default="{{$g.Description}}">{{$g.Description}}</p>{{end}}
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="photo-actions">
+                        {{if $.user.About}}
+                        <button class="action-btn" onclick="toggleAboutPopup()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span data-i18n="btn.about">关于</span>
+                        </button>
+                        {{end}}
+                        {{if $.categories}}
+                        <button class="action-btn" onclick="toggleCategoryPopup()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                            </svg>
+                            <span data-i18n="btn.category">分类</span>
+                        </button>
+                        {{end}}
+                        <button class="action-btn"
+                                hx-get="/api/photos/{{$g.FirstID}}/consult"
+                                hx-target="#modal-content"
+                                hx-swap="innerHTML"
+                                onclick="openModal('consult')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <span data-i18n="btn.consult">咨询</span>
+                        </button>
+                    </div>
+
+                    <!-- 页码指示器 -->
+                    <div class="slide-indicator">
+                        <span class="current">{{$g.FirstID}}</span>
+                    </div>
+                </div>
+                {{end}}
+            {{else}}
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="80" height="80">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <p data-i18n="empty.no_photos">暂无图片</p>
+                    <a href="/admin" class="upload-link" data-i18n="empty.go_upload">去上传</a>
+                </div>
+            {{end}}
+        </div>
+
+        {{if .categories}}
+        <!-- 分类选择弹窗 -->
+        <div class="category-popup" id="categoryPopup" onclick="closeCategoryPopup(event)">
+            <div class="category-popup-card">
+                <div class="category-popup-header" data-i18n="popup.select_category">选择分类</div>
+                <div class="category-popup-list">
+                    <button class="category-popup-item active" data-value="" onclick="selectCategory('')" data-i18n="popup.all">全部</button>
+                    {{range .categories}}
+                    <button class="category-popup-item" data-original="{{.}}" onclick="selectCategory(this.getAttribute('data-original'))">{{.}}</button>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+        {{end}}
+
+        {{if .user.About}}
+        <!-- 关于弹窗 -->
+        <div class="about-popup" id="aboutPopup" onclick="closeAboutPopup(event)">
+            <div class="about-popup-card">
+                <div class="about-popup-header" data-i18n="popup.about_title">关于</div>
+                <div class="about-popup-body" data-field="about" data-default="{{.user.About}}" data-trans='{{.about_trans}}'>{{.user.About}}</div>
+            </div>
+        </div>
+        {{end}}
+        <div class="modal" id="modal" onclick="closeModal(event)">
+            <div class="modal-backdrop"></div>
+            <div class="modal-container" id="modal-container">
+                <button class="modal-close" onclick="closeModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <div id="modal-content">
+                    <!-- HTMX 加载内容 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 滚动提示 -->
+        <div class="scroll-hint" id="scrollHint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span data-i18n="scroll.hint">上滑查看更多</span>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+data/
+static/uploads/
+e-album
+e-album.exe
+e-album-linux
+README.md
+LICENSE

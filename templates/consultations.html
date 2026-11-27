@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>咨询记录 - E-album</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .consult-list { display: flex; flex-direction: column; gap: 12px; }
+        .consult-card {
+            background: #1a1a1a;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            transition: border-color var(--transition);
+        }
+        .consult-card:hover { border-color: rgba(255,255,255,0.15); }
+        .consult-cover {
+            width: 56px; height: 56px; border-radius: 8px;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .consult-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+        .consult-cover-placeholder {
+            width:100%; height:100%; background:rgba(255,255,255,0.05);
+            display:flex; align-items:center; justify-content:center;
+            color:rgba(255,255,255,0.2); font-size:1.2rem;
+        }
+        .consult-body { flex:1; min-width:0; }
+        .consult-header {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 6px; flex-wrap: wrap;
+        }
+        .consult-name { font-weight: 600; font-size: 0.95rem; }
+        .consult-phone {
+            font-size: 0.82rem; color: var(--text-muted);
+            background: rgba(255,255,255,0.06); padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .consult-time { font-size: 0.78rem; color: var(--text-muted); margin-left: auto; }
+        .consult-photo-title {
+            font-size: 0.8rem; color: var(--text-light); margin-bottom: 6px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .consult-message {
+            font-size: 0.88rem; color: rgba(255,255,255,0.7);
+            line-height: 1.5; white-space: pre-wrap; word-break: break-all;
+        }
+        .consult-empty {
+            text-align: center; color: var(--text-muted); padding: 60px 0;
+        }
+    </style>
+</head>
+<body class="admin-body">
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>咨询记录 ({{.totalCount}})</h1>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <a href="/admin" class="back-link">返回管理</a>
+            </div>
+        </header>
+
+        {{if .consultations}}
+        <div class="consult-list">
+            {{range .consultations}}
+            <div class="consult-card">
+                <div class="consult-cover">
+                    {{if .PhotoImage}}
+                    <img src="{{.PhotoImage}}" loading="lazy">
+                    {{else}}
+                    <div class="consult-cover-placeholder">?</div>
+                    {{end}}
+                </div>
+                <div class="consult-body">
+                    <div class="consult-header">
+                        <span class="consult-name">{{.Name}}</span>
+                        {{if .Email}}<span class="consult-phone">{{.Email}}</span>{{end}}
+                        {{if .Phone}}<span class="consult-phone">{{.Phone}}</span>{{end}}
+                        <span class="consult-time">{{.CreatedAt.Format "2006-01-02 15:04"}}</span>
+                    </div>
+                    {{if .PhotoTitle}}
+                    <div class="consult-photo-title">咨询图片：{{.PhotoTitle}}</div>
+                    {{end}}
+                    {{if .Message}}
+                    <div class="consult-message">{{.Message}}</div>
+                    {{else}}
+                    <div class="consult-message" style="color:var(--text-muted);font-style:italic;">无留言</div>
+                    {{end}}
+                </div>
+            </div>
+            {{end}}
+        </div>
+        {{else}}
+        <div class="consult-empty">
+            <p>暂无咨询记录</p>
+            <p style="font-size:0.85rem;margin-top:8px;">访客在相册页提交咨询后将显示在这里</p>
+        </div>
+        {{end}}
+    </div>
+</body>
+</html>

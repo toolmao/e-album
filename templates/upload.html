@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - E-album</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/htmx.min.js"></script>
+</head>
+<body class="admin-body">
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>E-album 我的相册</h1>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <a href="/admin/consultations" class="back-link">咨询记录</a>
+                <a href="/admin/settings" class="back-link">设置</a>
+                <a href="/admin/qrcode" class="back-link">二维码</a>
+                <a href="/" class="back-link" target="_blank">预览相册</a>
+                <form method="POST" action="/logout" style="display:inline;"><button type="submit" class="back-link" style="background:none;cursor:pointer;">登出</button></form>
+            </div>
+        </header>
+
+        <!-- 上传表单 -->
+        <section class="upload-section">
+            <h2>上传新图片</h2>
+            <form action="/admin/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" name="images" id="imageInput" accept="image/*" multiple required>
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p>点击或拖拽上传图片</p>
+                        <span>支持 JPG/PNG/GIF/WebP，可一次选择多张</span>
+                    </div>
+                    <div class="preview-grid" id="previewGrid" style="display:none;"></div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="title">标题 <span class="required">*</span></label>
+                        <input type="text" id="title" name="title" placeholder="图片标题" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">分类</label>
+                        <input type="text" id="category" name="category" placeholder="如：风景、人像、建筑">
+                    </div>
+                </div>
+
+                <div class="form-group form-group-full">
+                    <label for="description">描述</label>
+                    <textarea id="description" name="description" rows="3" placeholder="图片描述..."></textarea>
+                </div>
+
+                <!-- 各语种翻译 -->
+                {{range .enabledLangs}}
+                {{if ne .Code "zh"}}
+                <div class="trans-section">
+                    <h3 class="trans-section-title" onclick="this.parentElement.classList.toggle('open')">
+                        {{.Flag}} {{.Name}} 翻译
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </h3>
+                    <div class="trans-section-body">
+                        <small style="color:var(--text-muted);font-size:0.8rem;margin-bottom:12px;display:block;">留空则相册页显示默认语言内容</small>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="title_{{.Code}}">Title</label>
+                                <input type="text" id="title_{{.Code}}" name="title_{{.Code}}" placeholder="{{.Name}} title">
+                            </div>
+                            <div class="form-group">
+                                <label for="category_{{.Code}}">Category</label>
+                                <input type="text" id="category_{{.Code}}" name="category_{{.Code}}" placeholder="{{.Name}} category">
+                            </div>
+                        </div>
+                        <div class="form-group form-group-full">
+                            <label for="description_{{.Code}}">Description</label>
+                            <textarea id="description_{{.Code}}" name="description_{{.Code}}" rows="2" placeholder="{{.Name}} description..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+                {{end}}
+
+                <button type="submit" class="btn-upload" id="uploadBtn">上传图片</button>
+                <div class="compress-info" id="compressInfo" style="display:none;"></div>
+            </form>
+        </section>
+
+        <!-- 图集列表（按标题分组） -->
+        <section class="gallery-section">
+            <h2>图集管理 ({{len .groupedPhotos}}个图集，{{len .photos}}张图片)</h2>
+            {{if .groupedPhotos}}
+            <div class="group-gallery">
+                {{range $g := .groupedPhotos}}
+                <div class="group-card" data-title="{{$g.Title}}">
+                    <!-- 封面和基本信息 -->
+                    <div class="group-card-header">
+                        <div class="group-card-cover">
+                            <img src="{{index $g.ImageURLs 0}}" alt="{{$g.Title}}" loading="lazy">
+                        </div>
+                        <div class="group-card-info">
+                            <h3 class="group-card-title">{{$g.Title}}</h3>
+                            {{if $g.Category}}<span class="photo-tag">{{$g.Category}}</span>{{end}}
+                            <span class="group-card-count">{{$g.Count}}张图片</span>
+                            {{if $g.Description}}<p class="group-card-desc">{{$g.Description}}</p>{{end}}
+                        </div>
+                        <div class="group-card-toolbar">
+                            <button class="btn-group-add" onclick="triggerGroupUpload(this)" title="添加图片">+图</button>
+                            <button class="btn-group-edit" onclick="toggleGroupEdit(this)">编辑</button>
+                            <button class="btn-group-del" onclick="deleteGroup(this)" title="删除整个图集">删除</button>
+                        </div>
+                    </div>
+
+                    <!-- 缩略图条（始终显示，单张也有，方便删除） -->
+                    <div class="group-card-thumbs">
+                        {{range $i, $url := $g.ImageURLs}}
+                        <div class="group-thumb">
+                            <img src="{{$url}}" loading="lazy">
+                            <button class="group-thumb-del" onclick="deleteSinglePhoto({{index $g.IDs $i}})" title="删除此图">&times;</button>
+                        </div>
+                        {{end}}
+                        <div class="group-thumb group-thumb-add" onclick="triggerGroupUpload(this)">
+                            <span>+</span>
+                        </div>
+                    </div>
+
+                    <!-- 隐藏的文件选择器 -->
+                    <input type="file" class="group-file-input" accept="image/*" multiple style="display:none">
+
+                    <!-- 编辑表单（默认隐藏） -->
+                    <div class="group-edit-form" style="display:none">
+                        <input type="hidden" name="old_title" value="{{$g.Title}}">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>标题 <span class="required">*</span></label>
+                                <input type="text" name="title" value="{{$g.Title}}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>分类</label>
+                                <input type="text" name="category" value="{{$g.Category}}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea name="description" rows="2">{{$g.Description}}</textarea>
+                        </div>
+
+                        <!-- 各语种翻译 -->
+                        {{range $.enabledLangs}}
+                        {{if ne .Code "zh"}}
+                        <div class="trans-section">
+                            <h3 class="trans-section-title" onclick="this.parentElement.classList.toggle('open')">
+                                {{.Flag}} {{.Name}} 翻译
+                                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </h3>
+                            <div class="trans-section-body">
+                                <small style="color:var(--text-muted);font-size:0.8rem;margin-bottom:12px;display:block;">留空则相册页显示默认语言内容</small>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Title</label>
+                                        <input type="text" name="title_{{.Code}}" value="{{tval $g.TransMap "title" .Code}}" placeholder="{{.Name}} title">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Category</label>
+                                        <input type="text" name="category_{{.Code}}" value="{{tval $g.TransMap "category" .Code}}" placeholder="{{.Name}} category">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Description</label>
+                                    <textarea name="description_{{.Code}}" rows="2" placeholder="{{.Name}} description...">{{tval $g.TransMap "description" .Code}}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        {{end}}
+                        {{end}}
+
+                        <div class="group-edit-actions">
+                            <button type="button" class="btn-save-group" onclick="saveGroupEdit(this)">保存</button>
+                            <button type="button" class="btn-cancel" onclick="toggleGroupEdit(this)">取消</button>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <p class="empty-text">暂无图片，请上传</p>
+            {{end}}
+        </section>
+    </div>
+
+    <script>
+        const MAX_SIDE = 2560;
+        const QUALITY  = 0.88;
+        let compressedFiles = [];
+        let originalTotalSize = 0;
+
+        const imageInput = document.getElementById('imageInput');
+        const previewGrid = document.getElementById('previewGrid');
+        const placeholder = document.getElementById('uploadPlaceholder');
+        const compressInfo = document.getElementById('compressInfo');
+
+        imageInput.addEventListener('change', function(e) {
+            handleFiles(Array.from(e.target.files));
+        });
+
+        function handleFiles(files) {
+            if (!files.length) return;
+            compressedFiles = [];
+            originalTotalSize = 0;
+            previewGrid.innerHTML = '';
+            previewGrid.style.display = 'flex';
+            placeholder.style.display = 'none';
+
+            files.forEach(function(file, idx) {
+                if (!file.type.startsWith('image/')) return;
+                originalTotalSize += file.size;
+
+                // 预览缩略图
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var div = document.createElement('div');
+                    div.className = 'preview-thumb';
+                    div.innerHTML = '<img src="' + e.target.result + '"><span class="preview-remove" onclick="removePreview(' + idx + ')">&times;</span>';
+                    previewGrid.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+
+                // 前端压缩
+                compressImage(file).then(function(blob) {
+                    compressedFiles[idx] = new File([blob], 'compressed_' + idx + '.jpg', { type: 'image/jpeg' });
+                }).catch(function() {
+                    compressedFiles[idx] = file;
+                });
+            });
+
+            // 等待压缩完成后显示信息
+            setTimeout(function() {
+                var compressedTotal = 0;
+                compressedFiles.forEach(function(f) { if (f) compressedTotal += f.size; });
+                if (compressedTotal > 0) {
+                    var ratio = ((1 - compressedTotal / originalTotalSize) * 100).toFixed(1);
+                    compressInfo.style.display = 'block';
+                    compressInfo.innerHTML =
+                        '<span class="compress-badge">前端预压缩</span> ' +
+                        files.length + '张 ' + formatSize(originalTotalSize) + ' \u2192 ' + formatSize(compressedTotal) +
+                        (ratio > 0 ? ' <span class="compress-reduce">减少 ' + ratio + '%</span>' : ' <span class="compress-same">已是最佳</span>');
+                }
+            }, 1500);
+        }
+
+        window.removePreview = function(idx) {
+            compressedFiles[idx] = null;
+            var thumbs = previewGrid.querySelectorAll('.preview-thumb');
+            if (thumbs[idx]) thumbs[idx].remove();
+            if (!previewGrid.children.length) {
+                previewGrid.style.display = 'none';
+                placeholder.style.display = '';
+            }
+        };
+
+        function compressImage(file) {
+            return new Promise(function(resolve, reject) {
+                var img = new Image();
+                img.onload = function() {
+                    var w = img.width, h = img.height;
+                    if (w > MAX_SIDE || h > MAX_SIDE) {
+                        if (w > h) { h = Math.round(h * MAX_SIDE / w); w = MAX_SIDE; }
+                        else       { w = Math.round(w * MAX_SIDE / h); h = MAX_SIDE; }
+                    }
+                    var canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    var ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, w, h);
+                    canvas.toBlob(function(blob) {
+                        if (blob) resolve(blob);
+                        else reject(new Error('Canvas compression failed'));
+                    }, 'image/jpeg', QUALITY);
+                };
+                img.onerror = reject;
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        // 提交时发送压缩后的多文件
+        document.querySelector('.upload-form').addEventListener('submit', function(e) {
+            var filesToSend = compressedFiles.filter(function(f) { return f != null; });
+            if (filesToSend.length > 0) {
+                e.preventDefault();
+                var btn = document.getElementById('uploadBtn');
+                btn.disabled = true;
+                btn.textContent = '压缩上传中...';
+
+                var formData = new FormData(this);
+                formData.delete('images');
+                filesToSend.forEach(function(f) {
+                    formData.append('images', f);
+                });
+
+                fetch('/admin/upload', { method: 'POST', body: formData })
+                    .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
+                    .then(function() { location.href = '/admin'; })
+                    .catch(function() {
+                        alert('上传失败');
+                        btn.disabled = false;
+                        btn.textContent = '上传图片';
+                    });
+            }
+        });
+
+        // 拖拽上传
+        var uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', function() {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            var files = Array.from(e.dataTransfer.files);
+            if (files.length > 0) {
+                document.getElementById('imageInput').files = e.dataTransfer.files;
+                handleFiles(files);
+            }
+        });
+
+        // 删除单张图片（从图集中移除）
+        function deleteSinglePhoto(photoId) {
+            if (!confirm('确定要删除这张图片吗？')) return;
+            fetch('/admin/photos/' + photoId, { method: 'DELETE' })
+                .then(function(r) { return r.json(); })
+                .then(function() { location.reload(); })
+                .catch(function() { alert('删除失败'); });
+        }
+
+        // 触发图集的隐藏文件选择器（添加图片）
+        window.triggerGroupUpload = function(btn) {
+            var card = btn.closest('.group-card');
+            var fileInput = card.querySelector('.group-file-input');
+            fileInput.click();
+        };
+
+        // 图集隐藏文件选择器变化时上传
+        document.querySelectorAll('.group-file-input').forEach(function(input) {
+            input.addEventListener('change', function() {
+                if (!this.files.length) return;
+                var card = this.closest('.group-card');
+                var title = card.dataset.title;
+                var formData = new FormData();
+                formData.append('title', title);
+                Array.from(this.files).forEach(function(f) {
+                    formData.append('images', f);
+                });
+
+                fetch('/admin/groups/add', { method: 'POST', body: formData })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data.error) { alert(data.error); return; }
+                        location.reload();
+                    })
+                    .catch(function() { alert('添加失败'); });
+            });
+        });
+
+        // 删除整个图集
+        window.deleteGroup = function(btn) {
+            var card = btn.closest('.group-card');
+            var title = card.dataset.title;
+            if (!confirm('确定要删除图集「' + title + '」及其所有图片吗？此操作不可恢复。')) return;
+
+            fetch('/admin/groups/' + encodeURIComponent(title), { method: 'DELETE' })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.error) { alert(data.error); return; }
+                    location.reload();
+                })
+                .catch(function() { alert('删除失败'); });
+        };
+
+        // 切换编辑表单显示
+        window.toggleGroupEdit = function(btn) {
+            var card = btn.closest('.group-card');
+            var form = card.querySelector('.group-edit-form');
+            var header = card.querySelector('.group-card-header');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                header.classList.add('editing');
+            } else {
+                form.style.display = 'none';
+                header.classList.remove('editing');
+            }
+        };
+
+        // 保存图集编辑
+        window.saveGroupEdit = function(btn) {
+            var card = btn.closest('.group-card');
+            var form = card.querySelector('.group-edit-form');
+            var inputs = form.querySelectorAll('input, textarea');
+            var data = new FormData();
+            inputs.forEach(function(input) {
+                if (input.name) data.append(input.name, input.value);
+            });
+
+            btn.disabled = true;
+            btn.textContent = '保存中...';
+
+            fetch('/admin/groups', { method: 'PUT', body: data })
+                .then(function(r) {
+                    if (!r.ok) throw new Error('save failed');
+                    return r.json();
+                })
+                .then(function() { location.reload(); })
+                .catch(function() {
+                    alert('保存失败');
+                    btn.disabled = false;
+                    btn.textContent = '保存';
+                });
+        };
+
+    </script>
+</body>
+</html>

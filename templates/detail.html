@@ -1,0 +1,35 @@
+<div class="detail-panel">
+    <div class="detail-header">
+        <h3>{{.photo.Title}}</h3>
+        {{if .photo.Category}}<span class="detail-tag">{{.photo.Category}}</span>{{end}}
+    </div>
+    
+    {{if .photo.ImageURL}}
+    <div class="detail-preview">
+        <img src="{{.photo.ImageURL}}" alt="{{.photo.Title}}">
+    </div>
+    {{end}}
+    
+    <div class="detail-body">
+        {{if .photo.Description}}
+        <div class="detail-section">
+            <h4>描述</h4>
+            <p>{{.photo.Description}}</p>
+        </div>
+        {{end}}
+
+        <div class="detail-section">
+            <h4>上传时间</h4>
+            <p>{{.photo.CreatedAt.Format "2006年01月02日 15:04"}}</p>
+        </div>
+    </div>
+
+    <div class="detail-footer">
+        <button class="btn-consult"
+                hx-get="/api/photos/{{.photo.ID}}/consult"
+                hx-target="#modal-content"
+                hx-swap="innerHTML">
+            立即咨询
+        </button>
+    </div>
+</div>

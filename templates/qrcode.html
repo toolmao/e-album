@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>相册二维码 - E-album</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="admin-body">
+    <div class="admin-container" style="text-align:center;">
+        <header class="admin-header">
+            <h1>我的相册二维码</h1>
+            <a href="/admin" class="back-link">返回后台</a>
+        </header>
+
+        <div class="qrcode-section">
+            <img src="/qrcode.png" alt="二维码" class="qrcode-image">
+            <p class="qrcode-url">{{.albumURL}}</p>
+            <a href="/qrcode.png" download="album-qrcode.png" class="back-link" style="margin-top:16px;display:inline-block;">下载二维码</a>
+            <p style="margin-top:24px;"><a href="/" class="upload-link" target="_blank">预览相册</a></p>
+        </div>
+    </div>
+</body>
+</html>
