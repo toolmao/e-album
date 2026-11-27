@@ -28,11 +28,12 @@
 ## 截图
 
 <p align="center">
-  <img src="docs/screenshot-home.png" width="49%" alt="相册浏览" />
-  <img src="docs/screenshot-admin.png" width="49%" alt="管理后台" />
+  <img src="docs/screenshot-home.jpg" height="420" alt="移动端相册" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshot-admin.png" height="420" alt="管理后台" />
 </p>
 
-左：访客看到的相册页，全屏滑动浏览 · 右：后台上传与图集管理
+左：手机端相册页，全屏滑动浏览 · 右：后台上传与图集管理
 
 ## 快速开始
 
