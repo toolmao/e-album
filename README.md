@@ -1,65 +1,65 @@
 # E-album
 
-**抖音式全屏电子相册**：一个 Go 二进制 + SQLite 就能跑。把二维码印在名片上，对方扫码直接翻看你的作品；访客点一下「咨询」，消息直接进你的企业微信、钉钉或飞书。
+**A TikTok-style full-screen photo album** — one Go binary plus SQLite. Print the QR code on your business card, and whoever scans it lands straight in your gallery. When a visitor taps "Inquire", the message goes directly to your WeCom, DingTalk or Feishu group chat.
 
-[中文](README.md) · [English](README.en.md)
+[English](README.md) · [中文](README.zh.md)
 
-适合摄影师、设计师、工作室，或任何想把作品集做成一个链接的人。
+Built for photographers, designers, studios — anyone who wants a portfolio behind a single link.
 
-## 四个特色
+## Highlights
 
-### 抖音式全屏浏览
+### TikTok-style full-screen browsing
 
-上下滑动切换图集，左右滑动切换同一图集内的照片，首尾循环。没有缩略图列表，也没有翻页按钮，打开就是一张沉浸式的全屏作品，像刷短视频一样看照片。
+Swipe up and down to move between album groups, left and right to move through the photos inside one group, looping at both ends. No thumbnail grid, no pagination buttons — just an immersive, full-screen photo the moment the page opens, like scrolling a short-video feed.
 
-### 手势缩放看细节
+### Pinch to zoom in on details
 
-双指捏合放大、双击复位、拖拽平移；PC 端可用滚轮缩放、双击切换、鼠标拖拽换图。缩放范围 1x–5x，放大状态不会误触发页面滑动。
+Pinch with two fingers to zoom, double-tap to reset, drag to pan. On desktop, use the scroll wheel, double-click, or mouse drag. Zoom range is 1x–5x, and zooming never triggers accidental page swipes.
 
-### 二维码印到名片上
+### QR code for your business card
 
-后台一键生成相册二维码并下载 PNG，印在名片、海报或展台上，扫码直达相册，不用手输网址。使用 HTTPS 部署时，二维码会自动生成 https 链接。
+Generate the album QR code in the admin panel and download it as a PNG. Print it on a business card, poster or booth stand — a scan opens the album, no URL to type. Deployed over HTTPS, the code automatically points to the https address.
 
-### 咨询按钮直达 IM
+### Inquiry button that reaches your IM
 
-相册页上的「咨询」按钮打开留资表单，访客填写姓名、邮箱（必填）和留言后提交，消息会异步推送到你配置的企业微信 / 钉钉 / 飞书群机器人或邮箱，同时归档到后台的「咨询记录」。
+The "Inquire" button opens a short form. After the visitor submits a name, email (required) and message, the inquiry is pushed asynchronously to your configured WeCom / DingTalk / Feishu group bot or mailbox, and archived in the admin panel's consultation list.
 
-## 截图
+## Screenshots
 
 <p align="center">
-  <img src="docs/screenshot-home.jpg" height="420" alt="移动端相册" />
+  <img src="docs/screenshot-home.jpg" height="420" alt="Mobile album view" />
   &nbsp;&nbsp;
-  <img src="docs/screenshot-admin.png" height="420" alt="管理后台" />
+  <img src="docs/screenshot-admin.png" height="420" alt="Admin panel" />
 </p>
 
-左：手机端相册页，全屏滑动浏览 · 右：后台上传与图集管理
+Left: the album on a phone, full-screen swipe browsing · Right: upload and album management
 
-## 功能一览
+## Features
 
-| 功能 | 说明 |
-|------|------|
-| 图集管理 | 批量上传，同标题自动成组，支持追加、编辑、整组删除 |
-| 滑动浏览 | 移动端上下切图集、左右切照片，PC 端鼠标拖拽与滚轮 |
-| 手势缩放 | 双指 / 双击 / 滚轮缩放，1x–5x，拖拽平移 |
-| 二维码分享 | 一键生成并下载，可印名片 |
-| 咨询通知 | 企业微信 / 钉钉 / 飞书群机器人 + SMTP 邮箱，可同时启用 |
-| 咨询记录 | 后台按时间倒序查看访客留言 |
-| 多语言 | 界面内置中英文，相册内容可按语种分别填写 |
-| 单文件部署 | 模板与静态资源嵌入二进制，不依赖 Node、Nginx 或外部数据库 |
+| Feature | Description |
+|---------|-------------|
+| Album groups | Batch upload; photos sharing a title form one group; append, edit or delete a whole group |
+| Swipe browsing | Swipe vertically between groups and horizontally within a group; mouse drag and wheel on desktop |
+| Gesture zoom | Pinch / double-tap / wheel zoom, 1x–5x, drag to pan |
+| QR sharing | Generate and download a QR code, ready for print |
+| Inquiry notifications | WeCom / DingTalk / Feishu group bots + SMTP email, several channels at once |
+| Consultation log | Every visitor message in the admin panel, newest first |
+| Multi-language | Built-in Chinese and English UI; content can be translated per language |
+| Single-binary deploy | Templates and static assets embedded via `go:embed`; no Node, Nginx or external database needed |
 
-## 技术栈
+## Tech stack
 
-| 层 | 选型 |
-|----|------|
-| 后端 | Go 1.25、Gin |
+| Layer | Choice |
+|-------|--------|
+| Backend | Go 1.25, Gin |
 | ORM | GORM |
-| 数据库 | SQLite（[glebarez/sqlite](https://github.com/glebarez/sqlite)，纯 Go 实现，无需 CGO） |
-| 前端 | 服务端模板 + htmx + 原生 JavaScript/CSS |
-| 鉴权 | Cookie Session（HttpOnly + SameSite=Lax） |
+| Database | SQLite ([glebarez/sqlite](https://github.com/glebarez/sqlite), pure Go, no CGO) |
+| Frontend | Server-side templates + htmx + vanilla JavaScript/CSS |
+| Auth | Cookie session (HttpOnly + SameSite=Lax) |
 
-## 快速开始
+## Getting started
 
-### 从源码运行
+### Run from source
 
 ```bash
 git clone https://github.com/toolmao/e-album.git
@@ -68,83 +68,83 @@ go mod download
 go run .
 ```
 
-打开 <http://localhost:8080>。
+Open <http://localhost:8080>.
 
-### 使用编译好的二进制
+### Run a prebuilt binary
 
-从 [Releases](https://github.com/toolmao/e-album/releases) 下载对应平台的文件，或在本地构建：
+Download the build for your platform from [Releases](https://github.com/toolmao/e-album/releases), or compile locally:
 
 ```bash
 go build -o e-album .
 ./e-album
 ```
 
-交叉编译 Linux（推荐静态编译，方便上传到服务器）：
+Cross-compile for Linux (static build, easy to ship to a server):
 
 ```bash
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o e-album-linux .
 ```
 
-首次启动会自动完成：
+On first start the app automatically:
 
-1. 创建 SQLite 数据库 `data/e-album.db`
-2. 创建上传目录 `static/uploads/`
-3. 创建账号 `admin`，初始密码 `admin123`（可用 `ADMIN_PASSWORD` 覆盖）
+1. Creates the SQLite database at `data/e-album.db`
+2. Creates the upload directory `static/uploads/`
+3. Creates the account `admin` with password `admin123` (override with `ADMIN_PASSWORD`)
 
-> 登录后请立即在「设置」中修改密码。
+> Change the password in Settings right after your first login.
 
-## 环境变量
+## Environment variables
 
-| 变量 | 默认值 | 说明 |
-|------|--------|------|
-| `PORT` | `8080` | HTTP 监听端口 |
-| `DB_PATH` | `data/e-album.db` | SQLite 数据库文件路径，目录会自动创建 |
-| `SESSION_SECRET` | 随机生成 | Cookie 签名密钥。**生产环境务必固定该值**，否则重启后需重新登录 |
-| `ADMIN_PASSWORD` | `admin123` | 仅首次初始化数据库时生效，用于设置管理员密码 |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `8080` | HTTP listen port |
+| `DB_PATH` | `data/e-album.db` | SQLite file path; the parent directory is created automatically |
+| `SESSION_SECRET` | random | Cookie signing key. **Set a fixed value in production**, otherwise every restart logs everyone out |
+| `ADMIN_PASSWORD` | `admin123` | Used only when the database is first initialized |
 
-示例：
+Example:
 
 ```bash
 SESSION_SECRET="$(openssl rand -hex 32)" \
-ADMIN_PASSWORD="换成你的密码" \
+ADMIN_PASSWORD="your-password" \
 PORT=8080 \
 ./e-album
 ```
 
-## 使用说明
+## Usage
 
-### 上传与图集
+### Uploading and album groups
 
-进入 `/admin`，上传时填写「标题」即可。相同标题的多张图片会自动成为一个图集，在相册页可左右滑动切换。图集卡片支持追加图片、编辑元数据、整组删除。
+Go to `/admin` and fill in a title when uploading. Photos sharing the same title become one album group and can be swiped horizontally on the album page. Each group card supports adding photos, editing metadata, and deleting the whole group.
 
-### 二维码
+### QR code
 
-进入后台「二维码」页面，展示相册地址对应的二维码，可直接下载 PNG 用于印刷。二维码内容就是你的站点根地址。
+Open the "QR code" page in the admin panel to see the code for your album address; download the PNG and use it in print. The code encodes your site root URL.
 
-### 多语言
+### Multi-language
 
-在「设置 → 语言」中勾选需要启用的语种。启用后，上传与编辑表单会为每个非默认语种显示对应的标题/分类/描述输入框；相册页面右上角会出现语言切换入口。
+Pick the languages you need under Settings → Languages. Once enabled, the upload and edit forms show title/category/description inputs for every non-default language, and a language switcher appears in the top-right corner of the album page.
 
-### 咨询通知
+### Inquiry notifications
 
-在「设置」中按需填写，可同时启用多个渠道：
+Fill in whichever channels you need under Settings; several can be active at once:
 
-- **企业微信群机器人**：`https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...`
-- **钉钉群机器人**：`https://oapi.dingtalk.com/robot/send?access_token=...`（安全设置建议选「自定义关键词」并加入「咨询」）
-- **飞书群机器人**：`https://open.feishu.cn/open-apis/bot/v2/hook/...`
-- **邮箱通知**：填写 SMTP 服务器、端口（推荐 465）、发件人邮箱、SMTP 授权码与收件人列表
+- **WeCom group bot**: `https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...`
+- **DingTalk group bot**: `https://oapi.dingtalk.com/robot/send?access_token=...` (use the "custom keyword" security option and include "咨询" / "inquiry")
+- **Feishu group bot**: `https://open.feishu.cn/open-apis/bot/v2/hook/...`
+- **Email**: SMTP host, port (465 recommended), sender address, SMTP password and recipient list
 
-通知为异步发送，失败会记录在服务日志中。
+Notifications are sent asynchronously; failures are written to the server log.
 
-## 部署
+## Deployment
 
-### 目录结构
+### Directory layout
 
 ```
 /opt/e-album/
-├── e-album               # 二进制
-├── data/                 # SQLite 数据库（自动创建，需持久化）
-└── static/uploads/       # 上传的图片（自动创建，需持久化）
+├── e-album               # binary
+├── data/                 # SQLite database (auto-created, persist it)
+└── static/uploads/       # uploaded photos (auto-created, persist it)
 ```
 
 ### systemd
@@ -160,7 +160,7 @@ Type=simple
 WorkingDirectory=/opt/e-album
 ExecStart=/opt/e-album/e-album
 Environment=PORT=8080
-Environment=SESSION_SECRET=请替换为固定的随机字符串
+Environment=SESSION_SECRET=replace-with-a-fixed-random-string
 Restart=on-failure
 RestartSec=5s
 
@@ -173,7 +173,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now e-album
 ```
 
-### Nginx 反向代理
+### Nginx reverse proxy
 
 ```nginx
 server {
@@ -192,7 +192,7 @@ server {
 }
 ```
 
-> 使用 HTTPS 时，`X-Forwarded-Proto` 会被用于生成二维码中的相册地址。
+> Behind HTTPS, `X-Forwarded-Proto` is used to build the album URL encoded in the QR code.
 
 ### Docker
 
@@ -205,28 +205,28 @@ docker run -d --name e-album -p 8080:8080 \
   e-album
 ```
 
-## 项目结构
+## Project layout
 
 ```
 .
-├── main.go              # 入口：配置、数据库、模板、静态资源
-├── config/              # 环境变量与 DSN
-├── model/               # User / Photo / Consultation、多语言元数据
-├── handler/             # 相册、上传、设置、登录
-├── middleware/          # Session 鉴权
-├── router/              # 路由注册
-├── service/             # 群机器人推送、SMTP 邮件、二维码
-├── templates/           # 服务端模板
-└── static/              # CSS/JS（编译期嵌入）与 uploads（运行时）
+├── main.go              # entry: config, database, templates, static assets
+├── config/              # environment variables and DSN
+├── model/               # User / Photo / Consultation, language metadata
+├── handler/             # album, upload, settings, login
+├── middleware/          # session auth
+├── router/              # route registration
+├── service/             # group bots, SMTP mail, QR code
+├── templates/           # server-side templates
+└── static/              # CSS/JS (embedded at build) and uploads (runtime)
 ```
 
-## 安全说明
+## Security notes
 
-- 管理后台需要登录，Session Cookie 使用 `HttpOnly` + `SameSite=Lax`
-- 上传限制：单张图片 20MB，单次请求 200MB，仅接受 jpg/jpeg/png/gif/webp
-- 图片会统一压缩至最长边 2560px 并转码为 JPEG
-- 生产环境请务必设置固定的 `SESSION_SECRET`，并修改默认密码
+- The admin panel requires login; the session cookie uses `HttpOnly` + `SameSite=Lax`
+- Upload limits: 20 MB per image, 200 MB per request, only jpg/jpeg/png/gif/webp
+- Images are resized to a 2560 px longest edge and re-encoded as JPEG
+- Always set a fixed `SESSION_SECRET` and change the default password in production
 
-## 许可证
+## License
 
 [MIT](LICENSE)
