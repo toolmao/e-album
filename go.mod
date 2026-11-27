@@ -1,4 +1,4 @@
-module e-album
+module github.com/toolmao/e-album
 
 go 1.25.0
 

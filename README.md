@@ -34,7 +34,7 @@
 ### 从源码运行
 
 ```bash
-git clone https://github.com/YOUR_NAME/e-album.git
+git clone https://github.com/toolmao/e-album.git
 cd e-album
 go mod download
 go run .

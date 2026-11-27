@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"e-album/middleware"
-	"e-album/model"
+	"github.com/toolmao/e-album/middleware"
+	"github.com/toolmao/e-album/model"
 	"encoding/json"
 	"fmt"
 	"net/http"

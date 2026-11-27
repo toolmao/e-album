@@ -1,8 +1,8 @@
 package router
 
 import (
-	"e-album/handler"
-	"e-album/middleware"
+	"github.com/toolmao/e-album/handler"
+	"github.com/toolmao/e-album/middleware"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

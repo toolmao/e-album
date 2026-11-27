@@ -3,9 +3,9 @@ package main
 import (
 	"crypto/rand"
 	"embed"
-	"e-album/config"
-	"e-album/model"
-	"e-album/router"
+	"github.com/toolmao/e-album/config"
+	"github.com/toolmao/e-album/model"
+	"github.com/toolmao/e-album/router"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"

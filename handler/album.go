@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"e-album/model"
-	"e-album/service"
+	"github.com/toolmao/e-album/model"
+	"github.com/toolmao/e-album/service"
 	"encoding/json"
 	"fmt"
 	"log"

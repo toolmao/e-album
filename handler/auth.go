@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"e-album/model"
+	"github.com/toolmao/e-album/model"
 	"net/http"
 
 	"github.com/gin-contrib/sessions"
