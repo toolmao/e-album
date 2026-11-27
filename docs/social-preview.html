@@ -13,40 +13,39 @@
   .grid {
     position: absolute; inset: 0; opacity: .5;
     background-image:
-      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
     background-size: 44px 44px;
-    mask-image: radial-gradient(circle at 30% 45%, #000 35%, transparent 78%);
-    -webkit-mask-image: radial-gradient(circle at 30% 45%, #000 35%, transparent 78%);
+    mask-image: radial-gradient(circle at 24% 45%, #000 30%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 24% 45%, #000 30%, transparent 72%);
   }
   .glow-a {
-    position: absolute; width: 760px; height: 760px; left: -240px; top: -300px;
-    background: radial-gradient(circle, rgba(255,45,110,.20), transparent 62%);
+    position: absolute; width: 720px; height: 720px; left: -260px; top: -320px;
+    background: radial-gradient(circle, rgba(255,45,110,.19), transparent 62%);
   }
   .glow-b {
-    position: absolute; width: 900px; height: 900px; right: -300px; bottom: -420px;
+    position: absolute; width: 820px; height: 820px; right: -280px; bottom: -400px;
     background: radial-gradient(circle, rgba(90,120,255,.16), transparent 66%);
   }
-  .wrap {
-    position: relative; height: 100%;
-    display: flex; align-items: center;
-    padding: 0 76px;
-  }
-  .left { width: 660px; z-index: 3; }
 
-  .logo { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  /* ---------- left copy ---------- */
+  .left {
+    position: absolute; left: 76px; top: 50%; transform: translateY(-50%);
+    width: 520px; z-index: 5;
+  }
+  .logo { display: flex; align-items: center; gap: 13px; margin-bottom: 26px; }
   .logo-mark {
-    width: 46px; height: 46px; border-radius: 13px;
+    width: 42px; height: 42px; border-radius: 12px;
     background: linear-gradient(135deg, #ff2d6f, #ff8a4c);
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 23px; color: #fff;
-    box-shadow: 0 8px 24px rgba(255,45,110,.35);
+    font-weight: 800; font-size: 21px;
+    box-shadow: 0 8px 22px rgba(255,45,110,.35);
   }
-  .logo-text { font-size: 27px; font-weight: 700; letter-spacing: .3px; }
+  .logo-text { font-size: 25px; font-weight: 700; letter-spacing: .3px; }
 
   h1 {
-    font-size: 54px; line-height: 1.12; font-weight: 800;
-    letter-spacing: -1px; margin-bottom: 20px;
+    font-size: 47px; line-height: 1.14; font-weight: 800;
+    letter-spacing: -1px; margin-bottom: 18px;
   }
   h1 .grad {
     background: linear-gradient(92deg, #ff2d6f 10%, #ff9a52 90%);
@@ -54,34 +53,114 @@
     -webkit-text-fill-color: transparent;
   }
   .sub {
-    font-size: 20px; line-height: 1.6;
-    color: rgba(255,255,255,.60); margin-bottom: 30px;
+    font-size: 18px; line-height: 1.62; max-width: 470px;
+    color: rgba(255,255,255,.58); margin-bottom: 24px;
   }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; max-width: 480px; }
   .chip {
-    font-size: 14px; letter-spacing: .2px;
-    padding: 9px 15px; border-radius: 999px;
+    font-size: 12.5px; letter-spacing: .2px;
+    padding: 7px 12px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,.13);
     background: rgba(255,255,255,.04);
-    color: rgba(255,255,255,.76);
+    color: rgba(255,255,255,.74);
+  }
+  .repo {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 15px; color: rgba(255,255,255,.62); letter-spacing: .2px;
+  }
+  .repo svg { width: 18px; height: 18px; opacity: .8; }
+  .repo b { font-weight: 600; color: #fff; }
+
+  /* ---------- scene ---------- */
+  .scene { position: absolute; inset: 0; z-index: 2; }
+
+  .halo {
+    position: absolute; width: 520px; height: 520px;
+    left: 700px; top: 140px;
+    background: radial-gradient(circle, rgba(255,45,110,.22), transparent 62%);
+    filter: blur(10px);
   }
 
-  .right {
-    position: absolute; right: 92px; top: 50%;
-    transform: translateY(-50%); z-index: 2;
+  /* business card */
+  .bcard {
+    position: absolute; left: 656px; bottom: 44px;
+    width: 374px; height: 220px;
+    background: linear-gradient(158deg, #fbfaf8 0%, #eceae5 100%);
+    border-radius: 12px;
+    box-shadow: 0 26px 60px rgba(0,0,0,.72), 0 0 0 1px rgba(255,255,255,.08);
+    transform: rotate(-6deg);
+    padding: 22px 24px;
+    color: #14141a;
   }
-  .glow-phone {
-    position: absolute; width: 420px; height: 420px;
-    left: 50%; top: 50%; transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(255,45,110,.28), transparent 64%);
-    filter: blur(6px);
+  .bcard-brand {
+    font-size: 12px; font-weight: 800; letter-spacing: 2.4px;
+    color: #ff2d6f; text-transform: uppercase;
   }
+  .bcard-name { font-size: 24px; font-weight: 800; margin-top: 13px; letter-spacing: -.3px; }
+  .bcard-role { font-size: 12px; color: #6b6b73; margin-top: 4px; letter-spacing: .3px; }
+  .bcard-qr {
+    position: absolute; right: 22px; bottom: 30px;
+    width: 84px; height: 84px; padding: 5px;
+    background: #fff; border-radius: 7px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14);
+  }
+  .bcard-qr img { width: 100%; height: 100%; display: block; }
+  .bcard-hint {
+    position: absolute; right: 22px; bottom: 12px; width: 84px;
+    font-size: 8px; letter-spacing: .4px; color: #9a9aa3;
+    text-transform: uppercase; text-align: center;
+  }
+
+  /* phone scanning the card */
   .phone {
-    position: relative; display: block;
-    width: 258px; border-radius: 30px;
-    border: 9px solid #17171d;
-    box-shadow: 0 34px 80px rgba(0,0,0,.78), 0 0 0 1px rgba(255,255,255,.07);
-    transform: rotate(2.5deg);
+    position: absolute; right: 62px; top: 34px;
+    width: 198px; height: 404px;
+    background: #14141a;
+    border: 9px solid #1c1c23;
+    border-radius: 29px;
+    box-shadow: 0 34px 80px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08);
+    transform: rotate(13deg);
+    overflow: hidden;
+  }
+  .screen {
+    position: absolute; inset: 0; border-radius: 20px;
+    background: #000; overflow: hidden;
+  }
+  .qr-zoom {
+    position: absolute; width: 152%; left: -26%; top: 12%;
+    filter: blur(.3px) brightness(.9);
+  }
+  .screen::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 44%, transparent 28%, rgba(0,0,0,.6) 80%);
+  }
+  .frame { position: absolute; inset: 46px 30px 128px 30px; z-index: 3; }
+  .c {
+    position: absolute; width: 24px; height: 24px;
+    border: 0 solid #ff2d6f; filter: drop-shadow(0 0 6px rgba(255,45,110,.85));
+  }
+  .c.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 8px; }
+  .c.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 8px; }
+  .c.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 8px; }
+  .c.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 8px; }
+  .beam {
+    position: absolute; left: 12%; right: 12%; top: 46%; height: 2px;
+    background: linear-gradient(90deg, transparent, #ff2d6f, transparent);
+    box-shadow: 0 0 14px 2px rgba(255,45,110,.8);
+    z-index: 3;
+  }
+  .scan-label {
+    position: absolute; left: 18px; right: 18px; bottom: 40px; z-index: 4;
+    text-align: center; font-size: 10px; letter-spacing: 2.2px;
+    color: rgba(255,255,255,.72); text-transform: uppercase;
+    padding: 7px 0; border-radius: 999px;
+    background: rgba(0,0,0,.42);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .scan-label i {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: #ff2d6f; margin-right: 7px; vertical-align: middle;
+    box-shadow: 0 0 8px rgba(255,45,110,.9);
   }
 </style>
 </head>
@@ -90,28 +169,51 @@
   <div class="glow-a"></div>
   <div class="glow-b"></div>
 
-  <div class="wrap">
-    <div class="left">
-      <div class="logo">
-        <div class="logo-mark">E</div>
-        <div class="logo-text">E-album</div>
-      </div>
-      <h1>Your photos,<br><span class="grad">full screen.</span></h1>
-      <p class="sub">
-        A TikTok-style photo album in a single Go binary.<br>
-        QR sharing, gesture zoom, inquiries straight to your IM.
-      </p>
-      <div class="chips">
-        <div class="chip">Go + SQLite</div>
-        <div class="chip">Single binary</div>
-        <div class="chip">QR sharing</div>
-        <div class="chip">WeCom / DingTalk / Feishu</div>
-      </div>
+  <div class="left">
+    <div class="logo">
+      <div class="logo-mark">E</div>
+      <div class="logo-text">E-album</div>
+    </div>
+    <h1>Your photos,<br><span class="grad">full screen.</span></h1>
+    <p class="sub">
+      A TikTok-style photo album in a single Go binary.
+      Print the QR on your card — one scan opens it.
+    </p>
+    <div class="chips">
+      <div class="chip">Go + SQLite</div>
+      <div class="chip">Gesture zoom</div>
+      <div class="chip">QR sharing</div>
+      <div class="chip">IM notifications</div>
+    </div>
+    <div class="repo">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      <span>github.com/<b>toolmao</b>/e-album</span>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="halo"></div>
+
+    <div class="bcard">
+      <div class="bcard-brand">E-album</div>
+      <div class="bcard-name">Alex Chen</div>
+      <div class="bcard-role">Photographer · Shanghai</div>
+      <div class="bcard-qr"><img src="card-qr.png" alt=""></div>
+      <div class="bcard-hint">Scan to view</div>
     </div>
 
-    <div class="right">
-      <div class="glow-phone"></div>
-      <img class="phone" src="screenshot-home.jpg" alt="">
+    <div class="phone">
+      <div class="screen">
+        <img class="qr-zoom" src="card-qr.png" alt="">
+        <div class="frame">
+          <span class="c tl"></span><span class="c tr"></span>
+          <span class="c bl"></span><span class="c br"></span>
+        </div>
+        <div class="beam"></div>
+        <div class="scan-label"><i></i>Scanning</div>
+      </div>
     </div>
   </div>
 </body>
