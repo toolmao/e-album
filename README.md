@@ -27,7 +27,12 @@
 
 ## 截图
 
-> 建议在仓库中补充 `docs/screenshot-home.png`、`docs/screenshot-admin.png` 后在此引用。
+<p align="center">
+  <img src="docs/screenshot-home.png" width="49%" alt="相册浏览" />
+  <img src="docs/screenshot-admin.png" width="49%" alt="管理后台" />
+</p>
+
+左：访客看到的相册页，全屏滑动浏览 · 右：后台上传与图集管理
 
 ## 快速开始
 
