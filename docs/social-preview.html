@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; }
+  body {
+    background: #08080c;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    overflow: hidden; position: relative; color: #fff;
+  }
+  .grid {
+    position: absolute; inset: 0; opacity: .5;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 30% 45%, #000 35%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 30% 45%, #000 35%, transparent 78%);
+  }
+  .glow-a {
+    position: absolute; width: 760px; height: 760px; left: -240px; top: -300px;
+    background: radial-gradient(circle, rgba(255,45,110,.20), transparent 62%);
+  }
+  .glow-b {
+    position: absolute; width: 900px; height: 900px; right: -300px; bottom: -420px;
+    background: radial-gradient(circle, rgba(90,120,255,.16), transparent 66%);
+  }
+  .wrap {
+    position: relative; height: 100%;
+    display: flex; align-items: center;
+    padding: 0 76px;
+  }
+  .left { width: 660px; z-index: 3; }
+
+  .logo { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .logo-mark {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: linear-gradient(135deg, #ff2d6f, #ff8a4c);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 23px; color: #fff;
+    box-shadow: 0 8px 24px rgba(255,45,110,.35);
+  }
+  .logo-text { font-size: 27px; font-weight: 700; letter-spacing: .3px; }
+
+  h1 {
+    font-size: 54px; line-height: 1.12; font-weight: 800;
+    letter-spacing: -1px; margin-bottom: 20px;
+  }
+  h1 .grad {
+    background: linear-gradient(92deg, #ff2d6f 10%, #ff9a52 90%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sub {
+    font-size: 20px; line-height: 1.6;
+    color: rgba(255,255,255,.60); margin-bottom: 30px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    font-size: 14px; letter-spacing: .2px;
+    padding: 9px 15px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.13);
+    background: rgba(255,255,255,.04);
+    color: rgba(255,255,255,.76);
+  }
+
+  .right {
+    position: absolute; right: 92px; top: 50%;
+    transform: translateY(-50%); z-index: 2;
+  }
+  .glow-phone {
+    position: absolute; width: 420px; height: 420px;
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,45,110,.28), transparent 64%);
+    filter: blur(6px);
+  }
+  .phone {
+    position: relative; display: block;
+    width: 258px; border-radius: 30px;
+    border: 9px solid #17171d;
+    box-shadow: 0 34px 80px rgba(0,0,0,.78), 0 0 0 1px rgba(255,255,255,.07);
+    transform: rotate(2.5deg);
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow-a"></div>
+  <div class="glow-b"></div>
+
+  <div class="wrap">
+    <div class="left">
+      <div class="logo">
+        <div class="logo-mark">E</div>
+        <div class="logo-text">E-album</div>
+      </div>
+      <h1>Your photos,<br><span class="grad">full screen.</span></h1>
+      <p class="sub">
+        A TikTok-style photo album in a single Go binary.<br>
+        QR sharing, gesture zoom, inquiries straight to your IM.
+      </p>
+      <div class="chips">
+        <div class="chip">Go + SQLite</div>
+        <div class="chip">Single binary</div>
+        <div class="chip">QR sharing</div>
+        <div class="chip">WeCom / DingTalk / Feishu</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="glow-phone"></div>
+      <img class="phone" src="screenshot-home.jpg" alt="">
+    </div>
+  </div>
+</body>
+</html>
