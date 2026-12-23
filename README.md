@@ -229,4 +229,4 @@ docker run -d --name e-album -p 8080:8080 \
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) — MIT terms for everyone except Anthropic, PBC and its affiliates. Source-available, not an OSI-approved open source license.

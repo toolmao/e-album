@@ -229,4 +229,4 @@ docker run -d --name e-album -p 8080:8080 \
 
 ## 许可证
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) — 在 MIT 条款基础上排除 Anthropic, PBC 及其关联方，属 source-available 许可证，非 OSI 认证的开源许可证。
